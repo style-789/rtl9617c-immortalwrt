@@ -55,6 +55,23 @@ else
   echo "::warning::files/www/iptv.m3u8 不存在，固件将不含 IPTV 列表"
 fi
 
+
+# ---------------------------------------------------------
+# 3. 剔除不需要的默认软件包
+#    默认 configs/taurus.config 自带的 frpc / zerotier / filebrowser 及 LuCI、
+#    中文包；与 .github/required-packages.txt 的 ! 禁选清单保持一致。
+# ---------------------------------------------------------
+echo "=========================================="
+echo "精简默认软件包：frpc / zerotier / filebrowser (diy-part2.sh)"
+echo "=========================================="
+for pkg in frpc luci-app-frpc luci-i18n-frpc-zh-cn \
+           zerotier luci-app-zerotier luci-i18n-zerotier-zh-cn \
+           luci-app-filebrowser luci-i18n-filebrowser-zh-cn; do
+  sed -i "/^CONFIG_PACKAGE_${pkg}=/d; /^# CONFIG_PACKAGE_${pkg} is not set\$/d" .config
+  echo "# CONFIG_PACKAGE_${pkg} is not set" >> .config
+  echo "  - 已关闭: $pkg"
+done
+
 echo "=========================================="
 echo "diy-part2.sh 完成"
 echo "=========================================="

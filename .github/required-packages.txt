@@ -5,7 +5,7 @@
 #   !name               → 必须**不**启用（防撞车）
 #   # 开头 / 空行        → 忽略
 #
-# RTL9617C 公共基础包 + frpc + zerotier
+# RTL9617C 公共基础包（已剔除 frpc / zerotier / filebrowser，见下方 ! 清单）
 
 # 注：RTL9617C 组件（PON / PE / QoS / IPTV / MultiWAN / 状态挂件）由
 #     workflow_dispatch 的 rtl9617c_* 开关选择，不写进本必选清单；
@@ -13,11 +13,15 @@
 #     rtw89/WFO、FXS 仍由机型 DEVICE_PACKAGES 按硬件能力自动并入。
 
 # ---------------------------------------------------------------
-# for-zhangbin 插件组合
-luci-app-frpc
-frpc
-luci-app-zerotier
-zerotier
+# 已剔除的默认插件：frpc / zerotier / filebrowser（由 diy-part2.sh 第 3 节关闭）
+!frpc
+!luci-app-frpc
+!luci-i18n-frpc-zh-cn
+!zerotier
+!luci-app-zerotier
+!luci-i18n-zerotier-zh-cn
+!luci-app-filebrowser
+!luci-i18n-filebrowser-zh-cn
 
 # 硬件转发 / 隧道 / BBR 基础链路
 kmod-nf-flow
@@ -33,7 +37,7 @@ kmod-tcp-bbr
 !luci-app-rtl9617c-qos
 
 # ---------------------------------------------------------------
-# 以下 80 个包从根目录 .config 自动合并（2026-12-06）
+# 以下包从根目录 .config 自动合并（2026-12-06；已移除 frpc/zerotier/filebrowser 相关项）
 # 作用：让「校验关键包」步骤覆盖 config 中实际启用的全部包。
 # ---------------------------------------------------------------
 luci
@@ -51,8 +55,8 @@ ucode-mod-lua
 !dnsmasq_full_ipset
 dnsmasq
 ip-full
-luci-i18n-frpc-zh-cn
-luci-i18n-zerotier-zh-cn
+
+
 luci-app-upnp
 luci-i18n-upnp-zh-cn
 kmod-nft-bridge
@@ -96,8 +100,8 @@ kmod-ip6tables
 kmod-ipt-nat6
 kmod-dummy
 libopenssl-conf
-luci-app-filebrowser
-luci-i18n-filebrowser-zh-cn
+
+
 ipset
 nftables-json
 !docker

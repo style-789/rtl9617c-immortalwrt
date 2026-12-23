@@ -39,19 +39,19 @@ jobs:
           ./scripts/feeds update luci
           git -C feeds/luci rev-parse HEAD
           python3 - <<'PYEOF'
-p = "feeds/luci/applications/luci-app-upnp/root/usr/share/rpcd/ucode/luci.upnp"
-s = open(p).read()
-old = r"""let m = match(line, /^\t\tiif ".+" @nh,72,8 (0x6|0x11) th dport ([0-9]+) dnat ip to ([0-9.]+):([0-9]+)/);"""
-new = r"""let m = match(line, /^\t\tiif ".+" @nh,72,8 (0x6|0x11) th dport ([0-9]+)( counter packets [0-9]+ bytes [0-9]+)? dnat ip to ([0-9.]+):([0-9]+)/);"""
-assert s.count(old) == 1, "anchor regex line not found or not unique"
-s = s.replace(old, new)
-assert s.count("intaddr: arrtoip(iptoarr(m[3])),") == 1
-s = s.replace("intaddr: arrtoip(iptoarr(m[3])),", "intaddr: arrtoip(iptoarr(m[4])),")
-assert s.count("intport: +m[4],") == 1
-s = s.replace("intport: +m[4],", "intport: +m[5],")
-open(p, "w").write(s)
-print("PR #9200 change applied identically")
-PYEOF
+          p = 'feeds/luci/applications/luci-app-upnp/root/usr/share/rpcd/ucode/luci.upnp'
+          s = open(p).read()
+          old = r'''let m = match(line, /^\t\tiif ".+" @nh,72,8 (0x6|0x11) th dport ([0-9]+) dnat ip to ([0-9.]+):([0-9]+)/);'''
+          new = r'''let m = match(line, /^\t\tiif ".+" @nh,72,8 (0x6|0x11) th dport ([0-9]+)( counter packets [0-9]+ bytes [0-9]+)? dnat ip to ([0-9.]+):([0-9]+)/);'''
+          assert s.count(old) == 1, 'anchor regex line not found or not unique'
+          s = s.replace(old, new)
+          assert s.count('intaddr: arrtoip(iptoarr(m[3])),') == 1
+          s = s.replace('intaddr: arrtoip(iptoarr(m[3])),', 'intaddr: arrtoip(iptoarr(m[4])),')
+          assert s.count('intport: +m[4],') == 1
+          s = s.replace('intport: +m[4],', 'intport: +m[5],')
+          open(p, 'w').write(s)
+          print('PR #9200 change applied identically')
+          PYEOF
           grep -n "match(line" feeds/luci/applications/luci-app-upnp/root/usr/share/rpcd/ucode/luci.upnp
           ./scripts/feeds install -p luci luci-app-upnp
           echo "CONFIG_PACKAGE_luci-app-upnp=m" >> .config

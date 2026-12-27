@@ -73,5 +73,22 @@ for pkg in frpc luci-app-frpc luci-i18n-frpc-zh-cn \
 done
 
 echo "=========================================="
+
+# ---------------------------------------------------------
+# 4. 修复 FTTR 包与预编译 Rust 工具链（USE_RUST_PREBUILT）兼容
+#    openwrt-fttr 的 Makefile 硬编码 include feeds/packages/lang/rust/rust-package.mk，
+#    该文件的 rust-values.mk 里 RUST_ARCH_DEPENDS 带 @!USE_RUST_TOOLCHAIN；
+#    开启 CONFIG_USE_RUST_PREBUILT/CONFIG_USE_RUST_TOOLCHAIN 后，openwrt-fttr / luci-app-fttr
+#    会被 make defconfig 静默剔除，最终 rootfs 组装报 no such package。
+#    改用主树 include/rust-package.mk（支持 USE_RUST_TOOLCHAIN）。
+# ---------------------------------------------------------
+FTTR_MK="feeds/rtl9617c/openwrt-fttr/fttr/Makefile"
+if [ -f "$FTTR_MK" ] && [ -f include/rust-package.mk ]; then
+  if grep -q 'feeds/packages/lang/rust/rust-package.mk' "$FTTR_MK"; then
+    sed -i 's#^include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk#include $(TOPDIR)/include/rust-package.mk#' "$FTTR_MK"
+    echo "✅ fttr Makefile 已切换至主树 include/rust-package.mk（兼容预编译 Rust 工具链）"
+  fi
+fi
+
 echo "diy-part2.sh 完成"
 echo "=========================================="

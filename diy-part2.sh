@@ -90,5 +90,17 @@ if [ -f "$FTTR_MK" ] && [ -f include/rust-package.mk ]; then
   fi
 fi
 
+
+# 修复 2：主树 rust-values 默认 CONFIG_RUST_PREFER_DYNAMIC=y，openwrt-fttr 会动态
+# 链接 libstd-<id>.so，但原 DEPENDS 只写了 RUST_ARCH_DEPENDS，未依赖 libstd-rust，
+# 云端打包时报 "missing dependencies for ... libstd-xxxx.so"。
+# 改用 RUST_PKG_DEPENDS：开启工具链时自动带上 +libstd-rust，本地未启用工具链时行为不变。
+if [ -f "$FTTR_MK" ]; then
+  if grep -q 'DEPENDS:=\$(RUST_ARCH_DEPENDS)' "$FTTR_MK"; then
+    sed -i 's#DEPENDS:=\$(RUST_ARCH_DEPENDS)#DEPENDS:=\$(RUST_PKG_DEPENDS)#' "$FTTR_MK"
+    echo "✅ fttr Makefile DEPENDS 已改为 \$(RUST_PKG_DEPENDS)（动态 libstd 时依赖 libstd-rust）"
+  fi
+fi
+
 echo "diy-part2.sh 完成"
 echo "=========================================="
